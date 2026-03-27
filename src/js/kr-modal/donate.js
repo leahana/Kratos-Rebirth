@@ -5,6 +5,14 @@ function krOpenDonateModal() {
   setTimeout(() => {
     document.getElementById("kr-donate-modal").classList.add("active");
   }, 1);
+
+  // 自动显示第一个平台的二维码
+  const firstBtn = document.querySelector(
+    ".kr-donate-platform-button[onclick]",
+  );
+  if (firstBtn) {
+    firstBtn.click();
+  }
 }
 
 function krCloseDonateModal() {
