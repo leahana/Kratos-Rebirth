@@ -24,20 +24,31 @@ function krCloseDonateModal() {
   }, 300);
 }
 
-function krDonateModalShowPlatformQR(text, color) {
+function krDonateModalShowPlatformQR(text, color, btnElement) {
   const container = document.getElementById("kr-donate-qr");
+
+  // 更新选中状态
+  document.querySelectorAll(".kr-donate-platform-button").forEach((btn) => {
+    btn.classList.remove("active");
+  });
+  if (btnElement) {
+    btnElement.classList.add("active");
+  }
+
+  // 更新二维码框边框颜色
+  container.style.borderColor = color;
 
   // 清空上一个二维码避免冲突
   container.innerHTML = "";
 
-  // 建立新的二维码
+  // 建立高阶质感的新二维码
   const qrCode = new QRCodeStyling({
-    width: 150,
-    height: 150,
+    width: 160,
+    height: 160,
     data: text,
     dotsOptions: {
-      color: color,
-      type: "extra-rounded",
+      color: color, // 跟随平台品牌色
+      type: "rounded",
     },
     backgroundOptions: {
       color: "transparent",
