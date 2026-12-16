@@ -57,17 +57,41 @@
   };
 
   /**
+   * 同步主题切换按钮图标状态
+   */
+  const syncToggleIcon = (activeTheme) => {
+    const toggleBtn = document.getElementById("theme-toggle");
+    if (!toggleBtn) {
+      return;
+    }
+    const icon = toggleBtn.querySelector("span.fa");
+    if (!icon) {
+      return;
+    }
+    if (activeTheme === "dark") {
+      icon.className = "fa fa-sun-o";
+      toggleBtn.setAttribute("title", "切换为亮色模式");
+      toggleBtn.setAttribute("aria-label", "切换为亮色模式");
+    } else {
+      icon.className = "fa fa-moon-o";
+      toggleBtn.setAttribute("title", "切换为暗色模式");
+      toggleBtn.setAttribute("aria-label", "切换为暗色模式");
+    }
+  };
+
+  /**
    * 提交指定的深色/浅色显示模式的设置
    */
   const emitColorMode = (mode) => {
     const darkmodeCss = document.getElementById("theme-dark-css");
     let currentSetting = mode || getLS(darkModeStorageKey);
     const systemTheme = getModeFromCSSMediaQuery();
+    const resolvedTheme = validColorModeKeys[currentSetting]
+      ? currentSetting
+      : systemTheme;
     // 在 html tag 上设置主题颜色，方便第三方插件读取使用
-    document.documentElement.setAttribute(
-      "data-theme",
-      currentSetting || systemTheme,
-    );
+    document.documentElement.setAttribute("data-theme", resolvedTheme);
+    syncToggleIcon(resolvedTheme);
     // 检查是否无效或可以被忽略
     if (!validColorModeKeys[currentSetting] || currentSetting === systemTheme) {
       removeLS(darkModeStorageKey); //reset
@@ -114,10 +138,27 @@
     document.removeEventListener("DOMContentLoaded", krDarkInit, false);
     window.removeEventListener("load", krDarkInit, false);
 
+    const activeTheme =
+      document.documentElement.getAttribute("data-theme") ||
+      getModeFromCSSMediaQuery();
+    syncToggleIcon(activeTheme);
+
     const darkModeSwitchElement = document.getElementById("theme-toggle");
-    darkModeSwitchElement.addEventListener("click", () => {
-      emitColorMode(toggleColorMode());
-    });
+    if (darkModeSwitchElement) {
+      const handleToggle = () => {
+        darkModeSwitchElement.classList.remove("kr-theme-spin");
+        void darkModeSwitchElement.offsetWidth;
+        darkModeSwitchElement.classList.add("kr-theme-spin");
+        emitColorMode(toggleColorMode());
+      };
+      darkModeSwitchElement.addEventListener("click", handleToggle);
+      darkModeSwitchElement.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleToggle();
+        }
+      });
+    }
   };
 
   if (document.readyState === "complete") {

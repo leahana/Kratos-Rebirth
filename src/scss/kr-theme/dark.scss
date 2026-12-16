@@ -1,25 +1,81 @@
-$select_text: #333;
-$select_text_bg: #ccc;
-$text: #eee;
-$text_alt: #ccc;
-$link: lightblue;
-$link_hover: #51aded;
-$border: #ccc;
-$tag_background: #252d38df;
-$card_background: #282c34dd;
-$page_background: #181c27;
-$info_background: #3c495bbb;
-$navbar_desktop: #181c27cc;
-$navbar_mobile: #16171ae6;
-$alert_primary_bg: #2563ebcd;
-$alert_primary_text: #cfe2ff;
-$alert_success_bg: #16a34acd;
-$alert_success_text: #d1e7dd;
-$alert_danger_bg: #dc2626cd;
-$alert_danger_text: #f8d7da;
-$alert_info_bg: #0891b2cd;
-$alert_info_text: #cff4fc;
-$alert_warning_bg: #ca8a04cd;
-$alert_warning_text: #fff3cd;
+$select_text: #0f172a;
+$select_text_bg: #64b5f6;
+$text: #e6edf6;
+$text_alt: #9aa8bc;
+$text_muted: #728199;
+$link: #64b5f6;
+$link_hover: #90caf9;
+$border: rgba(148, 163, 184, 0.16);
+$tag_background: rgba(20, 27, 42, 0.74);
+$card_background: rgba(20, 27, 42, 0.74);
+$page_background: #0d1322;
+$info_background: rgba(100, 181, 246, 0.10);
+$navbar_desktop: rgba(15, 21, 34, 0.72);
+$navbar_mobile: rgba(15, 21, 34, 0.88);
+
+$accent: #64b5f6;
+$accent_hover: #90caf9;
+$accent_soft: rgba(100, 181, 246, 0.15);
+$accent_glow: rgba(100, 181, 246, 0.30);
+$accent_secondary: #f4976c;
+
+$glass_bg: rgba(20, 27, 42, 0.74);
+$glass_subtle_bg: rgba(15, 21, 34, 0.56);
+$glass_elevated_bg: rgba(28, 37, 56, 0.88);
+$glass_hover_bg: rgba(34, 45, 68, 0.86);
+$glass_border: rgba(255, 255, 255, 0.11);
+$glass_specular: rgba(255, 255, 255, 0.08);
+$glass_divider: rgba(148, 163, 184, 0.16);
+$glass_shadow: 0 12px 36px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22);
+$glass_shadow_hover: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(100, 181, 246, 0.22);
+$glass_blur: 16px;
+
+$nav_bg: rgba(15, 21, 34, 0.72);
+$nav_bg_scrolled: rgba(15, 21, 34, 0.88);
+$nav_text: #e6edf6;
+$nav_hover_bg: rgba(100, 181, 246, 0.16);
+$nav_dropdown_bg: rgba(20, 27, 42, 0.92);
+
+$footer_bg: rgba(15, 21, 34, 0.76);
+$footer_text: #cbd5e1;
+$footer_muted: #94a3b8;
+
+$bg_scrim: rgba(10, 16, 30, 0.52);
+$avatar_ring: rgba(255, 255, 255, 0.20);
+
+$inline_code_bg: rgba(100, 181, 246, 0.14);
+$inline_code_color: #90caf9;
+$inline_code_border: rgba(100, 181, 246, 0.24);
+
+$quote_bg: rgba(100, 181, 246, 0.08);
+$table_header_bg: rgba(100, 181, 246, 0.14);
+$table_stripe_bg: rgba(255, 255, 255, 0.03);
+$table_hover_bg: rgba(100, 181, 246, 0.10);
+
+$scrollbar_thumb: rgba(148, 163, 184, 0.32);
+$scrollbar_thumb_hover: rgba(100, 181, 246, 0.65);
+
+$tool_bg: rgba(28, 37, 56, 0.82);
+$tool_text: #e6edf6;
+$tool_hover_bg: rgba(38, 50, 74, 0.94);
+
+$alert_primary_bg: rgba(37, 99, 235, 0.24);
+$alert_primary_text: #bfdbfe;
+$alert_success_bg: rgba(22, 163, 74, 0.24);
+$alert_success_text: #bbf7d0;
+$alert_danger_bg: rgba(220, 38, 38, 0.24);
+$alert_danger_text: #fecaca;
+$alert_info_bg: rgba(8, 145, 178, 0.24);
+$alert_info_text: #a5f3fc;
+$alert_warning_bg: rgba(202, 138, 4, 0.24);
+$alert_warning_text: #fef08a;
+
+$progress_track: rgba(255, 255, 255, 0.08);
+$progress_start: #38bdf8;
+$progress_mid: #67e8f9;
+$progress_end: #fb923c;
+$progress_glow_inner: rgba(103, 232, 249, 0.80);
+$progress_glow_outer: rgba(251, 146, 60, 0.42);
+$progress_peg: #ffffff;
 
 @import "./base.scss";

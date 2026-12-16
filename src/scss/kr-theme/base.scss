@@ -68,8 +68,8 @@ table {
   }
 
   .kratos-entry-post-meta {
-    border-top: 1px solid $border;
-    background: $tag_background;
+    border-top: 1px solid $glass_divider;
+    background: $glass_subtle_bg;
   }
 
   .kratos-status {
@@ -149,11 +149,11 @@ ul.kratos-page-meta {
 
       &-tags {
         .tag-clouds a {
-          background-color: $tag_background;
+          background-color: $glass_subtle_bg;
 
           &:hover {
-            color: $tag_background;
-            background-color: $text_alt;
+            color: $accent;
+            background-color: $accent_soft;
           }
         }
       }
@@ -223,7 +223,7 @@ ul.kratos-page-meta {
 
 .kratos-page-header .kratos-page-title {
   color: $text;
-  background-color: $info_background;
+  background-color: transparent;
 }
 
 .index-post .kratos-page-header .kratos-page-title::after {
@@ -258,10 +258,10 @@ a:hover,
 }
 
 #kratos-widget-area #krw-toc .toc-item.active > a {
-  color: $tag_background;
+  color: $accent;
 
   &::before {
-    border-left-color: $tag_background;
+    border-left-color: $accent;
   }
 }
 
@@ -354,4 +354,49 @@ a:hover,
   --kr-theme-info-bg: #{$info_background};
   --kr-theme-navbar-desktop: #{$navbar_desktop};
   --kr-theme-navbar-mobile: #{$navbar_mobile};
+  --kr-theme-text-muted: #{$text_muted};
+  --kr-accent: #{$accent};
+  --kr-accent-hover: #{$accent_hover};
+  --kr-accent-soft: #{$accent_soft};
+  --kr-accent-glow: #{$accent_glow};
+  --kr-accent-secondary: #{$accent_secondary};
+  --kr-glass-bg: #{$glass_bg};
+  --kr-glass-subtle-bg: #{$glass_subtle_bg};
+  --kr-glass-elevated-bg: #{$glass_elevated_bg};
+  --kr-glass-hover-bg: #{$glass_hover_bg};
+  --kr-glass-border: #{$glass_border};
+  --kr-glass-specular: #{$glass_specular};
+  --kr-glass-divider: #{$glass_divider};
+  --kr-glass-shadow: #{$glass_shadow};
+  --kr-glass-shadow-hover: #{$glass_shadow_hover};
+  --kr-glass-blur: #{$glass_blur};
+  --kr-nav-bg: #{$nav_bg};
+  --kr-nav-bg-scrolled: #{$nav_bg_scrolled};
+  --kr-nav-text: #{$nav_text};
+  --kr-nav-hover-bg: #{$nav_hover_bg};
+  --kr-nav-dropdown-bg: #{$nav_dropdown_bg};
+  --kr-footer-bg: #{$footer_bg};
+  --kr-footer-text: #{$footer_text};
+  --kr-footer-muted: #{$footer_muted};
+  --kr-bg-scrim: #{$bg_scrim};
+  --kr-avatar-ring: #{$avatar_ring};
+  --kr-inline-code-bg: #{$inline_code_bg};
+  --kr-inline-code-color: #{$inline_code_color};
+  --kr-inline-code-border: #{$inline_code_border};
+  --kr-quote-bg: #{$quote_bg};
+  --kr-table-header-bg: #{$table_header_bg};
+  --kr-table-stripe-bg: #{$table_stripe_bg};
+  --kr-table-hover-bg: #{$table_hover_bg};
+  --kr-scrollbar-thumb: #{$scrollbar_thumb};
+  --kr-scrollbar-thumb-hover: #{$scrollbar_thumb_hover};
+  --kr-tool-bg: #{$tool_bg};
+  --kr-tool-text: #{$tool_text};
+  --kr-tool-hover-bg: #{$tool_hover_bg};
+  --kr-progress-track: #{$progress_track};
+  --kr-progress-start: #{$progress_start};
+  --kr-progress-mid: #{$progress_mid};
+  --kr-progress-end: #{$progress_end};
+  --kr-progress-glow-inner: #{$progress_glow_inner};
+  --kr-progress-glow-outer: #{$progress_glow_outer};
+  --kr-progress-peg: #{$progress_peg};
 }
