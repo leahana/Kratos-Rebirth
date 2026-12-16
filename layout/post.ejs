@@ -11,15 +11,19 @@
                     <i class="fa fa-user"></i> <%- __('post_meta.author') %> <span itemprop="name"><%- page.author || config.author %></span>
                 </li>
                 <% if (theme.posts.word_count.enable) { %>
+                    <% const total_words = strip_html(page.content).length; %>
+                    <% const read_mins = Math.max(1, Math.round(total_words / 400)); %>
                     <li>
                         <i class="fa fa-edit"></i> 
-                        <% const total_words = strip_html(page.content).length; %>
                         <% if (total_words < (theme.posts.word_count.threshold)) { %>
                             <%= total_words %>
                         <% } else { %>
                             <% if (theme.posts.word_count.estimate_wavy) { %>~<% } %><%= (total_words / 1000).toFixed(2) %>K
                         <% } %>
                         <%- __('post_meta.words') %>
+                    </li>
+                    <li>
+                        <i class="fa fa-clock-o"></i> 约 <%= read_mins %> 分钟
                     </li>
                 <% } %>
                 <% if (theme.visit_count.enable_at.includes("post")) { %>
@@ -84,16 +88,41 @@
             </div>
         </footer>
     </div>
+    <% const desktopTocContent = toc(page.encrypt ? page.origin : page.content, theme.posts.toc.desktop.options); %>
+    <% if (theme.posts.toc.desktop.enable && page.toc && strip_html(desktopTocContent)) { %>
+        <div class="kr-floating-toc-wrap"<% if (page.encrypt) { %> style="display:none!important"<% } %>>
+            <button type="button" id="kr-toc-toggle" class="kr-floating-toc-btn" title="文章目录" aria-label="展开或收起文章目录" aria-expanded="false" aria-controls="krw-toc">
+                <span class="fa fa-list-ul"></span>
+            </button>
+            <aside id="krw-toc" class="kr-floating-toc widget widget-kratos-toc clearfix toc-div-class" aria-hidden="true">
+                <h4 class="widget-title no-after">
+                    <i class="fa fa-compass"></i>
+                    <%- __('title.toc') %>
+                    <button type="button" class="kr-floating-toc-close" aria-label="关闭目录"><i class="fa fa-times"></i></button>
+                    <span class="toc-progress-bar" role="progressbar" aria-label="阅读进度："></span>
+                </h4>
+                <div class="textwidget">
+                    <%- desktopTocContent %>
+                </div>
+            </aside>
+        </div>
+    <% } %>
     <% if (page.prev || page.next) { %>
         <nav class="navigation post-navigation clearfix" role="navigation">
             <% if (page.next) { %>
             <div class="nav-previous clearfix">
-                <a title=" <% if (page.next.title){ %><%= page.next.title %><% } else { %>(<%- __('no_title') %>)<% } %>" href="<%- config.root + page.next.path %>"><i class="fa fa-angle-left"></i> <%- __('post_next') %></a>
+                <a title="<%= page.next.title || '(' + __('no_title') + ')' %>" href="<%- config.root + page.next.path %>">
+                    <span class="nav-dir"><i class="fa fa-angle-left"></i> <%- __('post_next') %></span>
+                    <span class="nav-title"><%= page.next.title || '(' + __('no_title') + ')' %></span>
+                </a>
             </div>
             <% } %>
             <% if (page.prev) { %>
             <div class="nav-next clearfix">
-                <a title=" <% if (page.prev.title){ %><%= page.prev.title %><% } else { %>(<%- __('no_title') %>)<% } %>" href="<%- config.root + page.prev.path %>"><%- __('post_prev') %> <i class="fa fa-angle-right"></i></a>
+                <a title="<%= page.prev.title || '(' + __('no_title') + ')' %>" href="<%- config.root + page.prev.path %>">
+                    <span class="nav-dir"><%- __('post_prev') %> <i class="fa fa-angle-right"></i></span>
+                    <span class="nav-title"><%= page.prev.title || '(' + __('no_title') + ')' %></span>
+                </a>
             </div>
             <% } %>
         </nav>

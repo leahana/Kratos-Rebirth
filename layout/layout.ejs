@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="<%= config.language %>">
     <%- partial('_partial/head') %>
-    <body class="custom-background">
+    <body class="custom-background<%= page.type === '404' ? ' kr-page-404' : '' %>">
         <%- partial('_partial/header') %>
+
+        <% const showSidebar = !is_post() && (theme.sidebar.location === 'left' || theme.sidebar.location === 'right'); %>
 
         <% if (page.type !== "404") { %>
 
-            <% if (theme.sidebar.location === 'left') { %>
+            <% if (showSidebar && theme.sidebar.location === 'left') { %>
                 <%- partial('_partial/sidebar') %>
             <% } %>
 
-            <section class="kr-main-col col-md-<%- (theme.sidebar.location === 'left' || theme.sidebar.location === 'right') ? '8' : '12' %>">
+            <section class="kr-main-col col-md-<%- showSidebar ? '8' : '12' %><%- is_post() ? ' kr-post-main' : '' %>">
 
         <% } %>
 
@@ -20,7 +22,7 @@
 
             </section>
 
-            <% if (theme.sidebar.location === 'right') { %>
+            <% if (showSidebar && theme.sidebar.location === 'right') { %>
                 <%- partial('_partial/sidebar') %>
             <% } %>
 
