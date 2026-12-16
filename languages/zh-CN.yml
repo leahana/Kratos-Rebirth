@@ -43,3 +43,19 @@ search:
     page: 这里是 %s 的搜索引擎~
     keywords: 搜索多个关键词时请用空格分割，例如「%s」这样；
     tags: 您也可以使用这些标签碰碰运气哦~
+not_found:
+  badge: PAGE NOT FOUND
+  heading: 这个页面走丢了
+  description: 你访问的地址可能已更名、移动，或链接拼写有误。可以试试站内搜索，或看看下面的推荐内容。
+  path_label: 当前访问路径
+  copy_path: 复制路径
+  copied_path: 已复制
+  back_home: 返回首页
+  back_prev: 返回上一页
+  search_placeholder: 搜索站内文章关键词…
+  search_submit: 搜索
+  search_suggest_prefix: 试试搜索：
+  smart_title: 你可能在找这些文章
+  smart_badge: 根据路径匹配
+  recent_title: 最新文章
+  quick_nav_label: 快捷入口

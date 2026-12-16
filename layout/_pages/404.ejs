@@ -1,59 +1,145 @@
-<style>
-  .page404 {
-    padding: 0 5%;
-  }
-
-  .page404 img {
-    width: 100%;
-    border-radius: 15px;
-    background-color: white;
-  }
-
-  .page404 .back-p {
-    margin-right: 15px;
-    padding: 10px 20px;
-    border: 1px solid #51aded;
-    background: #51aded;
-    color: #fff;
-    line-height: 3;
-  }
-
-  .page404 .back-p:hover {
-    background: #489cd7;
-    color: #fff !important;
-  }
-
-  .page404 .back-index {
-    margin-left: 15px;
-    padding: 10px 20px;
-    border: 1px solid #f0f0f0;
-    background-color: #fafafa;
-    color: #767676;
-    line-height: 3;
-  }
-
-  .page404 .back-index:hover {
-    border-color: #0092ee;
-    color: #0092ee;
-  }
-
-  .page404 .errtxt {
-    margin-top: 10%;
-  }
-</style>
-
-<div class="page404">
-    <div class="kratos-hentry kratos-page-inner clearfix">
-        <div class="col-md-7">
-            <img src="<%- url_theme_cdn('images/404.webp') %>" loading="eager" decoding="auto" />
-        </div>
-        <div class="col-md-5 text-center errtxt">
-            <h3>这个页面搬家啦</h3>
-            <h5>要不要试着回到主页找一找呢~</h5>
-            <p>
-                <a href="javascript:history.go(-1)" class="back-p">返回上页</a>
-                <a href="<%- url_for() %>" class="back-index">返回主页</a>
-            </p>
-        </div>
+<div
+  class="kr-404"
+  data-search-page="<%- url_for((theme.search && theme.search.path && theme.search.path.page ? theme.search.path.page : 'search') + '/') %>"
+  data-search-index="<%- theme.search && theme.search.provider === 'local' ? url_for((theme.search.path && theme.search.path.index_file) || 'search-index.json') : '' %>"
+  data-copy-label="<%- __('not_found.copy_path') %>"
+  data-copied-label="<%- __('not_found.copied_path') %>"
+  data-suggest-prefix="<%- __('not_found.search_suggest_prefix') %>"
+>
+  <article class="kratos-hentry kratos-page-inner kr-404-card">
+    <div class="kr-404-hero">
+      <div class="kr-404-emblem" aria-hidden="true">
+        <svg width="68" height="68" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="34" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.42" />
+          <ellipse cx="40" cy="40" rx="28" ry="13" transform="rotate(-24 40 40)" stroke="currentColor" stroke-width="1.5" opacity="0.65" />
+          <path d="M40 16L45.5 34.5L64 40L45.5 45.5L40 64L34.5 45.5L16 40L34.5 34.5L40 16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="currentColor" fill-opacity="0.12" />
+          <circle cx="40" cy="40" r="3.5" fill="currentColor" />
+          <circle cx="62" cy="21" r="2.2" fill="currentColor" opacity="0.7" />
+        </svg>
+      </div>
+      <span class="kr-404-badge"><%- __('not_found.badge') %></span>
+      <div class="kr-404-code" aria-hidden="true">404</div>
+      <h1 class="kr-404-title"><%- __('not_found.heading') %></h1>
+      <p class="kr-404-desc"><%- __('not_found.description') %></p>
     </div>
+
+    <div class="kr-404-path-bar" aria-label="<%- __('not_found.path_label') %>">
+      <span class="kr-404-path-icon" aria-hidden="true">
+        <i class="fa fa-compass"></i>
+      </span>
+      <code id="kr-404-path" class="kr-404-path-value">/404.html</code>
+      <button
+        type="button"
+        id="kr-404-copy"
+        class="kr-404-copy-btn"
+        aria-label="<%- __('not_found.copy_path') %>"
+      >
+        <i class="fa fa-copy" aria-hidden="true"></i>
+        <span><%- __('not_found.copy_path') %></span>
+      </button>
+    </div>
+
+    <% if (theme.search && theme.search.provider !== 'none') { %>
+      <div class="kr-404-search">
+        <form id="kr-404-search-form" class="kr-404-search-form" role="search">
+          <input
+            id="kr-404-search-input"
+            class="kr-404-search-input"
+            type="search"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="<%- __('not_found.search_placeholder') %>"
+            aria-label="<%- __('not_found.search_placeholder') %>"
+          />
+          <button type="submit" class="kr-404-search-btn">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <span><%- __('not_found.search_submit') %></span>
+          </button>
+        </form>
+        <div id="kr-404-query-hint" class="kr-404-query-hint" hidden></div>
+      </div>
+    <% } %>
+
+    <div class="kr-404-actions">
+      <a href="<%- url_for('/') %>" class="kr-404-btn kr-404-btn-primary">
+        <i class="fa fa-home" aria-hidden="true"></i>
+        <span><%- __('not_found.back_home') %></span>
+      </a>
+      <button type="button" id="kr-404-back" class="kr-404-btn kr-404-btn-secondary" hidden>
+        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        <span><%- __('not_found.back_prev') %></span>
+      </button>
+    </div>
+
+    <nav class="kr-404-quick-nav" aria-label="<%- __('not_found.quick_nav_label') %>">
+      <a class="kr-404-quick-link" href="<%- url_for('/archives/') %>">
+        <i class="fa fa-archive" aria-hidden="true"></i>
+        <span><%- __('title.archive') %></span>
+      </a>
+      <a class="kr-404-quick-link" href="<%- url_for('/categories/') %>">
+        <i class="fa fa-folder-open" aria-hidden="true"></i>
+        <span><%- __('title.category') %></span>
+      </a>
+      <a class="kr-404-quick-link" href="<%- url_for('/tags/') %>">
+        <i class="fa fa-tags" aria-hidden="true"></i>
+        <span><%- __('title.tag') %></span>
+      </a>
+      <a class="kr-404-quick-link" href="<%- url_for('/about/') %>">
+        <i class="fa fa-user" aria-hidden="true"></i>
+        <span>关于我</span>
+      </a>
+    </nav>
+
+    <section id="kr-404-suggestions" class="kr-404-section kr-404-suggestions" hidden>
+      <div class="kr-404-section-header">
+        <h2 class="kr-404-section-title">
+          <i class="fa fa-magic" aria-hidden="true"></i>
+          <span><%- __('not_found.smart_title') %></span>
+        </h2>
+        <span class="kr-404-section-pill"><%- __('not_found.smart_badge') %></span>
+      </div>
+      <div id="kr-404-suggestion-list" class="kr-404-rec-grid"></div>
+    </section>
+
+    <%
+      const recentPosts = [];
+      site.posts.sort('date', -1).each((post) => {
+        if (recentPosts.length < 4 && post.title) {
+          recentPosts.push(post);
+        }
+      });
+    %>
+    <% if (recentPosts.length > 0) { %>
+      <section class="kr-404-section kr-404-recent">
+        <div class="kr-404-section-header">
+          <h2 class="kr-404-section-title">
+            <i class="fa fa-clock-o" aria-hidden="true"></i>
+            <span><%- __('not_found.recent_title') %></span>
+          </h2>
+        </div>
+        <div class="kr-404-rec-grid">
+          <% for (const post of recentPosts) {
+            const firstCategory = post.categories && post.categories.length
+              ? post.categories.toArray()[0].name
+              : '';
+          %>
+            <a class="kr-404-rec-item" href="<%- url_for(post.path) %>">
+              <span class="kr-404-rec-title"><%= post.title %></span>
+              <span class="kr-404-rec-meta">
+                <span class="kr-404-rec-date">
+                  <i class="fa fa-calendar-o" aria-hidden="true"></i>
+                  <%= date(post.date, 'YYYY-MM-DD') %>
+                </span>
+                <% if (firstCategory) { %>
+                  <span class="kr-404-rec-cat"><%= firstCategory %></span>
+                <% } %>
+              </span>
+            </a>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </article>
 </div>
+
+<%- js_theme_cdn('js/kr-404.min.js', {defer: true}) %>

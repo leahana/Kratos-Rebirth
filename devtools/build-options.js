@@ -82,6 +82,7 @@ const buildJSOpts = {
     "src/js/kr-core.js",
     "src/js/kr-theme.js",
     "src/js/kr-search.js",
+    "src/js/kr-404.js",
     "src/js/kr-pjax.js",
     "src/js/kr-modal/donate.js",
     "src/js/kr-modal/share.js",
