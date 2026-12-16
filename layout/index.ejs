@@ -3,6 +3,7 @@
     <%- partial('_partial/breadcrumb') %>
 <% } %>
 
+<% let cardIdx = 0; %>
 <% page.posts.each(function(post) { %>
     <% if (post.show_in) {
         const postShow = 
@@ -16,7 +17,7 @@
     <% if (!post.title || post.link) { %>
         <%- partial('_index_style/status', { post: post }) %>
     <% } else { %>
-        <%- partial(`_index_style/${theme.index.style}`, { post: post }) %>
+        <%- partial(`_index_style/${theme.index.style}`, { post: post, postIndex: cardIdx++ }) %>
     <% } %>
 <% }) %>
 

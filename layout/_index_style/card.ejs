@@ -6,21 +6,43 @@
             </div>
         <% } %>
         <div class="kratos-entry-post-main">
-            <% let cover = post.cover === undefined ? theme.posts.default_cover : (
-                post.cover ? (
-                    /^(#|\/\/|http(s)?:)/.test(post.cover) ? 
-                    post.cover : 
-                    url_for(
-                        post.cover.startsWith('/') ? 
+            <%
+                const coverPool = Array.isArray(theme.posts.default_covers) && theme.posts.default_covers.length
+                    ? theme.posts.default_covers
+                    : (theme.posts.default_cover ? [theme.posts.default_cover] : []);
+                let fallbackCover = null;
+                if (coverPool.length) {
+                    let coverIdx;
+                    if (typeof postIndex === 'number') {
+                        const perPage = is_home() ? config.index_generator?.per_page : config.per_page;
+                        const pageOffset = ((page.current || 1) - 1) * (perPage || config.per_page);
+                        coverIdx = (pageOffset + postIndex) % coverPool.length;
+                    } else {
+                        const seed = String(post.path || post.title || '');
+                        let hash = 0;
+                        for (let i = 0; i < seed.length; i++) {
+                            hash = ((hash * 31) + seed.charCodeAt(i)) >>> 0;
+                        }
+                        coverIdx = hash % coverPool.length;
+                    }
+                    fallbackCover = url_for(coverPool[coverIdx]);
+                }
+                let cover = post.cover === undefined ? fallbackCover : (
+                    post.cover ? (
+                        /^(#|\/\/|http(s)?:)/.test(post.cover) ? 
                         post.cover : 
-                        post.path.replace(/(\/index)?\.html?$/, '') + '/' + post.cover
-                    )
-                ) : null
-            ); %>
+                        url_for(
+                            post.cover.startsWith('/') ? 
+                            post.cover : 
+                            post.path.replace(/(\/index)?\.html?$/, '') + '/' + post.cover
+                        )
+                    ) : null
+                );
+            %>
             <% if (cover) { %>
                 <div class="kratos-entry-thumb">
                     <a href="<%- url_for(post.path) %>">
-                        <img class="kratos-entry-thumb-img" src="<%- cover %>" alt="<%- post.title %>">
+                        <img class="kratos-entry-thumb-img" src="<%- cover %>" alt="<%- post.title %>" loading="<%= (typeof postIndex === 'number' && postIndex < 2) ? 'eager' : 'lazy' %>" decoding="async">
                     </a>
                 </div>
             <% } %>
@@ -32,7 +54,7 @@
                             style: 'none',
                             separator: ' '
                         }) %>
-                    <h2 class="kratos-entry-title"><a href="<%- url_for(post.path) %>" itemprop="mainEntityOfPage"><span itemprop="name headline"><%- post.title %></span></a>
+                    <h2 class="kratos-entry-title"><a href="<%- url_for(post.path) %>" itemprop="mainEntityOfPage"><span itemprop="name headline"><%- post.title %></span></a></h2>
                 </header>
                 <div class="kratos-entry-content">
                     <p itemProp="description">
