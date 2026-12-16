@@ -1,9 +1,11 @@
 <div id="kratos-wrapper">
+    <div id="kr-reading-progress" aria-hidden="true"><div class="kr-reading-progress-bar"></div></div>
     <div id="kratos-page">
         <div id="kratos-header">
             <header id="kratos-desktop-topnav" class="kratos-topnav">
                 <div class="container">
                     <div class="nav-header">
+                        <a class="kr-nav-brand" href="<%- url_for('/') %>"><%- config.title %></a>
                         <nav id="kratos-menu-wrap">
                             <ul id="kratos-primary-menu" class="sf-menu">
                                 <% for (const item of theme.nav.items) { %>
@@ -53,12 +55,18 @@
         <div class="kratos-start kratos-hero-2">
             <!-- <div class="kratos-overlay"></div> -->
             <div class="kratos-cover kratos-cover-2 text-center">
+                <div class="kr-hero-scrim" aria-hidden="true"></div>
                 <div class="desc desc2 animate-box">
-                    <a href="<%- url_for() %>">
-                        <h2><%= config.title %></h2> <br />
-                        <span><%= config.subtitle %></span>
+                    <a class="kr-hero-title-link" href="<%- url_for('/') %>">
+                        <h2 class="kr-hero-title"><%= config.title %></h2>
                     </a>
+                    <div class="kr-hero-subtitle-pill">
+                        <span id="kr-hero-subtitle" data-subtitle="<%= config.subtitle || 'Never Knows Best' %>"><%= config.subtitle || 'Never Knows Best' %></span>
+                    </div>
                 </div>
+                <a class="kr-hero-scroll-cue" href="#kratos-blog-post" aria-label="向下浏览">
+                    <i class="fa fa-angle-down"></i>
+                </a>
             </div>
         </div>
 

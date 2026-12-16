@@ -49,17 +49,21 @@
                     <%- theme.additional_injections.tools %>
                 <% } %>
                 <% if (theme.search.provider !== "none") { %>
-                    <div class="box search-box">
-                        <a href="<%- url_for(theme.search.path.page) %>">
+                    <div class="box search-box" title="站内搜索">
+                        <a href="<%- url_for(theme.search.path.page) %>" aria-label="站内搜索">
                             <span class="fa fa-search"></span>
                         </a>
                     </div>
                 <% } %>
-                <div class="box theme-box" id="theme-toggle">
+                <div class="box theme-box" id="theme-toggle" title="切换亮/暗色主题" aria-label="切换亮/暗色主题" role="button" tabindex="0">
                     <span class="fa fa-adjust"></span>
                 </div>
             </div>
-            <div id="gotop-box" class="box gotop-box">
+            <div id="gotop-box" class="box gotop-box" title="返回顶部" aria-label="返回顶部" role="button" tabindex="0">
+                <svg class="gotop-progress-ring" viewBox="0 0 44 44" aria-hidden="true">
+                    <circle class="gotop-progress-track" cx="22" cy="22" r="19" />
+                    <circle class="gotop-progress-bar" cx="22" cy="22" r="19" />
+                </svg>
                 <span class="fa fa-chevron-up"></span>
             </div>
         </div>

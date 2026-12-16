@@ -5,8 +5,9 @@
             <img class="about-photo" src="<%= theme.image.avatar %>" alt="<%= config.author %>" loading="lazy" decoding="auto" />
         </div>
     </div>
+    <h3 class="about-author text-center"><%= config.author %></h3>
     <div class="textwidget">
-        <p class="text-center"><%- config.description %></p>
+        <p class="text-center"><%- config.description || config.subtitle || 'Never Knows Best' %></p>
     </div>
     <div class="site-meta">
         <a class="meta-item" href="<%- url_for('/archives/') %>">
