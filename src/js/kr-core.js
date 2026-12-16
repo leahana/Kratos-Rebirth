@@ -7,19 +7,25 @@ import "./kr-polyfill";
  */
 
 (() => {
-  const copyCode = (triggerBtn, codeElem) => {
+  const copyCode = async (triggerBtn, codeElem) => {
     // 用了 navigator.clipboard API ，不要再用老依赖和写法了
     // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/clipboard
-    if (codeElem) {
-      const code = codeElem.innerText;
-      navigator.clipboard.writeText(code);
+    if (codeElem && navigator.clipboard) {
+      try {
+        const code = codeElem.innerText;
+        await navigator.clipboard.writeText(code);
 
-      // 复制成功，庆祝一下
-      const origInner = triggerBtn.innerHTML;
-      triggerBtn.innerHTML = `<i class="fa fa-check-circle"></i>&nbsp;成功~`;
-      setTimeout(() => {
-        triggerBtn.innerHTML = origInner;
-      }, 3000);
+        // 复制成功，庆祝一下
+        const origInner = triggerBtn.innerHTML;
+        triggerBtn.classList.add("copied");
+        triggerBtn.innerHTML = `<i class="fa fa-check-circle"></i>&nbsp;已复制`;
+        setTimeout(() => {
+          triggerBtn.classList.remove("copied");
+          triggerBtn.innerHTML = origInner;
+        }, 2000);
+      } catch (err) {
+        console.error("Copy failed:", err);
+      }
     }
     // 并且这样复制不会触发 CC 提示，就不用担心代码被提示弄出一堆错了
   };
@@ -27,29 +33,158 @@ import "./kr-polyfill";
     const url = (window.kr?.siteRoot || "/") + "config.json";
     return await fetch(url).then((res) => res.json());
   };
+  const getScrollTargetRatio = () => {
+    const contentElem = document.querySelector(".kratos-page-content");
+    if (contentElem) {
+      const rect = contentElem.getBoundingClientRect();
+      const contentBottom = rect.bottom + window.scrollY;
+      if (contentBottom > window.innerHeight) {
+        const totalScrollable = Math.max(1, contentBottom - window.innerHeight);
+        return Math.max(0, Math.min(window.scrollY / totalScrollable, 1));
+      }
+    }
+    const docHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
+    return docHeight > 0
+      ? Math.max(0, Math.min(window.scrollY / docHeight, 1))
+      : 0;
+  };
+
+  const renderProgress = (ratio) => {
+    const topBar = document.querySelector(
+      "#kr-reading-progress .kr-reading-progress-bar",
+    );
+    if (topBar) {
+      const offsetPercent = ((ratio - 1) * 100).toFixed(3);
+      topBar.style.transform = `translate3d(${offsetPercent}%, 0, 0)`;
+      topBar.classList.toggle("is-active", ratio > 0.001);
+    }
+
+    const ringBar = document.querySelector("#gotop-box .gotop-progress-bar");
+    if (ringBar) {
+      const circumference = 119.38;
+      ringBar.style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+    }
+  };
+
+  let progressCurrent = 0;
+  let progressTarget = 0;
+  let progressVelocity = 0;
+  let progressRafId = 0;
+  let progressLastTime = 0;
+
+  const stepProgressSpring = (now) => {
+    const dt = progressLastTime
+      ? Math.min((now - progressLastTime) / 1000, 0.032)
+      : 0.016;
+    progressLastTime = now;
+
+    const stiffness = 180;
+    const damping = 26;
+    const force = stiffness * (progressTarget - progressCurrent);
+    const accel = force - damping * progressVelocity;
+    progressVelocity += accel * dt;
+    progressCurrent += progressVelocity * dt;
+
+    if (
+      Math.abs(progressTarget - progressCurrent) < 0.0005 &&
+      Math.abs(progressVelocity) < 0.0005
+    ) {
+      progressCurrent = progressTarget;
+      progressVelocity = 0;
+      progressRafId = 0;
+      progressLastTime = 0;
+      renderProgress(progressCurrent);
+      return;
+    }
+
+    const clamped = Math.max(0, Math.min(progressCurrent, 1));
+    renderProgress(clamped);
+    progressRafId = window.requestAnimationFrame(stepProgressSpring);
+  };
+
+  const updateScrollProgress = (immediate = false) => {
+    progressTarget = getScrollTargetRatio();
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (immediate || reduceMotion) {
+      if (progressRafId) {
+        window.cancelAnimationFrame(progressRafId);
+        progressRafId = 0;
+      }
+      progressCurrent = progressTarget;
+      progressVelocity = 0;
+      progressLastTime = 0;
+      renderProgress(progressCurrent);
+      return;
+    }
+
+    if (!progressRafId) {
+      progressLastTime = 0;
+      progressRafId = window.requestAnimationFrame(stepProgressSpring);
+    }
+  };
+
   const initPageScrollDown = () => {
     let isScrolledDown = false;
-    const pageScrollDownClass = () => {
-      window.requestAnimationFrame(() => {
-        if (window.scrollY > 200) {
-          if (!isScrolledDown) {
-            document.body.classList.add("scroll-down");
-            isScrolledDown = true;
-          }
-        } else {
-          if (isScrolledDown) {
-            document.body.classList.remove("scroll-down");
-            isScrolledDown = false;
-          }
+    let isNavScrolled = false;
+    let ticking = false;
+
+    const onScrollFrame = (immediate = false) => {
+      ticking = false;
+      const y = window.scrollY;
+      if (y > 30) {
+        if (!isNavScrolled) {
+          document.body.classList.add("nav-scrolled");
+          isNavScrolled = true;
+        }
+      } else if (isNavScrolled) {
+        document.body.classList.remove("nav-scrolled");
+        isNavScrolled = false;
+      }
+
+      if (y > 200) {
+        if (!isScrolledDown) {
+          document.body.classList.add("scroll-down");
+          isScrolledDown = true;
+        }
+      } else if (isScrolledDown) {
+        document.body.classList.remove("scroll-down");
+        isScrolledDown = false;
+      }
+
+      updateScrollProgress(immediate);
+    };
+
+    const requestScrollUpdate = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => onScrollFrame(false));
+      }
+    };
+
+    const gotopBox = document.getElementById("gotop-box");
+    if (gotopBox) {
+      const scrollToTop = () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      gotopBox.addEventListener("click", (e) => {
+        e.preventDefault();
+        scrollToTop();
+      });
+      gotopBox.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          scrollToTop();
         }
       });
-    };
-    document.getElementById("gotop-box").addEventListener("click", (e) => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return false;
-    });
-    pageScrollDownClass();
-    window.addEventListener("scroll", pageScrollDownClass);
+    }
+
+    onScrollFrame(true);
+    window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+    window.addEventListener("resize", requestScrollUpdate, { passive: true });
   };
 
   // 构建移动端的侧边展开导航
@@ -118,6 +253,7 @@ import "./kr-polyfill";
       const postEntry = document.getElementsByClassName("kratos-page-content");
       if (postEntry.length > 0) {
         new Viewer(postEntry[0], {
+          title: false,
           filter: (image) => {
             // ignore <img> inside `.kr-linklist`
             if (typeof image.closest === "function") {
@@ -217,29 +353,100 @@ import "./kr-polyfill";
     }, 1000);
   };
 
+  const formatCodeLang = (rawLang) => {
+    if (!rawLang || rawLang === "plain" || rawLang === "plaintext") {
+      return "";
+    }
+    const aliases = {
+      js: "JS",
+      javascript: "JavaScript",
+      ts: "TS",
+      typescript: "TypeScript",
+      py: "Python",
+      python: "Python",
+      sh: "Shell",
+      bash: "Bash",
+      zsh: "Zsh",
+      pwsh: "PowerShell",
+      powershell: "PowerShell",
+      yml: "YAML",
+      yaml: "YAML",
+      json: "JSON",
+      md: "Markdown",
+      markdown: "Markdown",
+      sql: "SQL",
+      java: "Java",
+      cpp: "C++",
+      scss: "SCSS",
+      css: "CSS",
+      html: "HTML",
+    };
+    const key = rawLang.toLowerCase();
+    return aliases[key] || rawLang.toUpperCase();
+  };
+
   const initCodeCopy = () => {
     const codeFigures = document.querySelectorAll("figure.highlight");
-    codeFigures.forEach((figure, count) => {
-      const codeElem = figure
-        .getElementsByTagName("table")[0]
-        .getElementsByTagName("tbody")[0]
-        .getElementsByTagName("tr")[0]
-        .getElementsByClassName("code")[0];
-      const copyButton = document.createElement("button");
-      copyButton.className = "copy-code";
-      copyButton.innerHTML = `<i class="fa fa-copy"></i>&nbsp;复制`;
-      copyButton.onclick = copyCode.bind(null, copyButton, codeElem);
-      figure.appendChild(copyButton);
+    codeFigures.forEach((figure) => {
+      if (!figure.querySelector(".copy-code")) {
+        const codeElem = figure
+          .getElementsByTagName("table")[0]
+          ?.getElementsByTagName("tbody")[0]
+          ?.getElementsByTagName("tr")[0]
+          ?.getElementsByClassName("code")[0];
+        if (codeElem) {
+          const copyButton = document.createElement("button");
+          copyButton.type = "button";
+          copyButton.className = "copy-code";
+          copyButton.innerHTML = `<i class="fa fa-copy"></i>&nbsp;复制`;
+          copyButton.onclick = copyCode.bind(null, copyButton, codeElem);
+          figure.appendChild(copyButton);
+        }
+      }
+
+      if (!figure.querySelector(".code-lang-badge")) {
+        const rawLang = Array.from(figure.classList).find(
+          (c) => c !== "highlight",
+        );
+        const langLabel = formatCodeLang(rawLang);
+        if (langLabel) {
+          const badge = document.createElement("span");
+          badge.className = "code-lang-badge";
+          badge.textContent = langLabel;
+          figure.appendChild(badge);
+        }
+      }
     });
 
     const codeBlocks = document.querySelectorAll("pre:has(code)");
-    codeBlocks.forEach((codeBlock, count) => {
+    codeBlocks.forEach((codeBlock) => {
+      if (codeBlock.closest("figure.highlight")) {
+        return;
+      }
       const codeElem = codeBlock.querySelector("code");
-      const copyButton = document.createElement("button");
-      copyButton.className = "copy-code";
-      copyButton.innerHTML = `<i class="fa fa-copy"></i>&nbsp;复制`;
-      copyButton.onclick = copyCode.bind(null, copyButton, codeElem);
-      codeBlock.appendChild(copyButton);
+      if (codeElem && !codeBlock.querySelector(".copy-code")) {
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "copy-code";
+        copyButton.innerHTML = `<i class="fa fa-copy"></i>&nbsp;复制`;
+        copyButton.onclick = copyCode.bind(null, copyButton, codeElem);
+        codeBlock.appendChild(copyButton);
+      }
+
+      if (codeElem && !codeBlock.querySelector(".code-lang-badge")) {
+        const langClass = Array.from(codeElem.classList).find((c) =>
+          c.startsWith("language-"),
+        );
+        const langLabel = langClass
+          ? formatCodeLang(langClass.replace("language-", ""))
+          : "";
+        if (langLabel) {
+          const badge = document.createElement("span");
+          badge.className = "code-lang-badge";
+          badge.textContent = langLabel;
+          codeBlock.appendChild(badge);
+        }
+      }
     });
   };
 
@@ -604,13 +811,24 @@ import "./kr-polyfill";
           readProgBar.setAttribute("aria-valuenow", scrollPercentRound);
         }
       };
-      window.addEventListener("scroll", () => {
+      const onTocProgressScroll = () => {
         window.requestAnimationFrame(setPercent);
-      });
+      };
+      window.addEventListener("scroll", onTocProgressScroll);
+      window.addEventListener(
+        "pjax:before",
+        () => {
+          window.removeEventListener("scroll", onTocProgressScroll);
+        },
+        { once: true },
+      );
       setPercent(); // 初始运行一次
     };
     if (sidebarTocWidget) {
-      if (sidebarTocWidget.offsetParent !== null) {
+      if (
+        sidebarTocWidget.classList.contains("kr-floating-toc") ||
+        sidebarTocWidget.offsetParent !== null
+      ) {
         initFunc();
       } else if ("IntersectionObserver" in window) {
         // Init when become visible
@@ -657,9 +875,154 @@ import "./kr-polyfill";
     window.addEventListener("wheel", handleTopNavScrollToggle);
   };
 
+  const initActiveNav = () => {
+    const menu = document.getElementById("kratos-primary-menu");
+    if (!menu) {
+      return;
+    }
+    const normalizePath = (p) => {
+      if (!p) return "/";
+      const cleaned = p.replace(/index\.html$/, "").replace(/\/+$/, "");
+      return cleaned || "/";
+    };
+    const currentPath = normalizePath(window.location.pathname);
+
+    menu.querySelectorAll(":scope > li").forEach((li) => {
+      li.classList.remove("kr-nav-active");
+      const links = li.querySelectorAll("a[href]");
+      for (const link of links) {
+        try {
+          const linkUrl = new URL(link.getAttribute("href"), window.location.origin);
+          if (linkUrl.origin !== window.location.origin) {
+            continue;
+          }
+          const linkPath = normalizePath(linkUrl.pathname);
+          const isMatch =
+            linkPath === "/"
+              ? currentPath === "/" || currentPath.startsWith("/page/")
+              : currentPath === linkPath ||
+                currentPath.startsWith(`${linkPath}/`);
+          if (isMatch) {
+            li.classList.add("kr-nav-active");
+            break;
+          }
+        } catch (e) {
+          // ignore malformed href
+        }
+      }
+    });
+  };
+
+  const initCardReveal = () => {
+    const cards = document.querySelectorAll("#main .kratos-hentry");
+    cards.forEach((card, index) => {
+      card.style.setProperty("--kr-stagger", Math.min(index, 7).toString());
+      card.classList.remove("kr-reveal");
+      void card.offsetWidth;
+      card.classList.add("kr-reveal");
+    });
+  };
+
+  const initFloatingToc = () => {
+    const toggleBtn = document.getElementById("kr-toc-toggle");
+    const tocPanel = document.querySelector("#krw-toc.kr-floating-toc");
+    if (!toggleBtn || !tocPanel) {
+      return;
+    }
+
+    const closeBtn = tocPanel.querySelector(".kr-floating-toc-close");
+    let isOpen = false;
+
+    const setOpen = (nextOpen) => {
+      isOpen = nextOpen;
+      tocPanel.classList.toggle("is-open", isOpen);
+      toggleBtn.classList.toggle("is-open", isOpen);
+      toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      tocPanel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+    };
+
+    const onToggleClick = (e) => {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    };
+
+    const onCloseClick = (e) => {
+      e.stopPropagation();
+      setOpen(false);
+    };
+
+    const onDocumentClick = (e) => {
+      if (!isOpen) {
+        return;
+      }
+      if (e.target.closest(".toc-link")) {
+        setOpen(false);
+        return;
+      }
+      if (!tocPanel.contains(e.target) && !toggleBtn.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && isOpen) {
+        setOpen(false);
+      }
+    };
+
+    toggleBtn.addEventListener("click", onToggleClick);
+    closeBtn?.addEventListener("click", onCloseClick);
+    document.addEventListener("click", onDocumentClick);
+    document.addEventListener("keydown", onKeyDown);
+
+    window.addEventListener(
+      "pjax:before",
+      () => {
+        document.removeEventListener("click", onDocumentClick);
+        document.removeEventListener("keydown", onKeyDown);
+      },
+      { once: true },
+    );
+  };
+
+  const initTableWrap = () => {
+    const tables = document.querySelectorAll(".kratos-page-content table");
+    const compactTokenPattern =
+      /^(?:v?\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?|\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)$/i;
+
+    tables.forEach((table) => {
+      if (table.closest("figure.highlight")) {
+        return;
+      }
+      if (!table.parentElement?.classList.contains("kr-table-wrap")) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "kr-table-wrap";
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      }
+      table.classList.add("kr-table-wrapped");
+      table.querySelectorAll("td").forEach((td) => {
+        const text = td.textContent.trim();
+        if (compactTokenPattern.test(text)) {
+          td.classList.add("kr-cell-nowrap");
+        }
+      });
+    });
+  };
+
+  const syncPageTypeClass = () => {
+    document.body.classList.toggle("kr-page-404", !!document.querySelector(".kr-404"));
+  };
+
   const initPerPage = () => {
     const items = [
+      syncPageTypeClass,
+      initActiveNav,
+      initCardReveal,
+      () => updateScrollProgress(true),
       initTocWidgetAnim,
+      initFloatingToc,
+      initTableWrap,
       initCodeCopy,
       initCollapseBoxControl,
       commentsLazyLoad,
@@ -699,6 +1062,92 @@ import "./kr-polyfill";
     }
   };
 
+  const initClickEffect = () => {
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let container = document.getElementById("kr-click-fx");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "kr-click-fx";
+      container.setAttribute("aria-hidden", "true");
+      document.body.appendChild(container);
+    }
+
+    const palette = [
+      "var(--kr-accent)",
+      "var(--kr-accent-secondary)",
+      "#8ed0dc",
+      "#f9f3cc",
+    ];
+    let lastBurstAt = 0;
+
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) {
+          return;
+        }
+        if (
+          e.target &&
+          typeof e.target.closest === "function" &&
+          e.target.closest("input, textarea, select, [contenteditable='true']")
+        ) {
+          return;
+        }
+        const now = performance.now();
+        if (now - lastBurstAt < 45) {
+          return;
+        }
+        lastBurstAt = now;
+
+        while (container.childElementCount >= 8) {
+          container.firstElementChild.remove();
+        }
+
+        const burst = document.createElement("div");
+        burst.className = "kr-click-burst";
+        burst.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+
+        const ripple = document.createElement("span");
+        ripple.className = "kr-click-ripple";
+        burst.appendChild(ripple);
+
+        const sparkCount = 6;
+        const baseAngle = Math.random() * Math.PI * 2;
+        for (let i = 0; i < sparkCount; i++) {
+          const spark = document.createElement("span");
+          spark.className = "kr-click-spark";
+          const angle =
+            baseAngle +
+            (i * Math.PI * 2) / sparkCount +
+            (Math.random() - 0.5) * 0.45;
+          const dist = 20 + Math.random() * 18;
+          const size = 4 + Math.random() * 2;
+          spark.style.width = `${size.toFixed(1)}px`;
+          spark.style.height = `${size.toFixed(1)}px`;
+          spark.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          spark.style.setProperty("--dy", `${(Math.sin(angle) * dist).toFixed(1)}px`);
+          spark.style.setProperty(
+            "--spark-color",
+            palette[(i + Math.floor(Math.random() * palette.length)) % palette.length],
+          );
+          burst.appendChild(spark);
+        }
+
+        container.appendChild(burst);
+        setTimeout(() => {
+          burst.remove();
+        }, 600);
+      },
+      { passive: true },
+    );
+  };
+
   const themeInit = () => {
     document.removeEventListener("DOMContentLoaded", themeInit, false);
     window.removeEventListener("load", themeInit, false);
@@ -731,7 +1180,12 @@ import "./kr-polyfill";
         console.error(`Load config failed: ${e}`);
       });
 
-    const items = [initPageScrollDown, initOffcanvas, initPerPage];
+    const items = [
+      initPageScrollDown,
+      initOffcanvas,
+      initClickEffect,
+      initPerPage,
+    ];
 
     // Execute each item with try block to prevent errors from breaking the entire loop
     for (const item of items) {
